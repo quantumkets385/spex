@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# spex: zero-dependency pixel art & sprite engine built with Anthropic Rattle (-O3).
+
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "spex",
+    o3 = True,
+    whole_program = True,
+    deps = [
+        "//examples/zlib/zip",
+        "//library/std",
+    ],
+)

@@ -1,0 +1,25 @@
+=== spex verified -O3 static-PIE binary ===
+db02555f435b6892385479119ab5688ec4942096470156db3d552acfeb9fe824  spex-linux-x86_64
+822b44259030e3ef446c870866bf552be07f537f4f893b18fc438328ab7d61ae  spex-linux-x86_64.stripped
+501344 spex-linux-x86_64
+479336 spex-linux-x86_64.stripped
+980680 total
+spex-linux-x86_64.stripped: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, BuildID[xxHash]=583d9da53e24a496, stripped
+	statically linked
+
+=== CPU & OS ===
+Linux gcp-ice-lake-12vcpu 7.0.0-1021-gcp #23~24.04.1-Ubuntu SMP PREEMPT Wed Dec  2 17:45:10 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+CPU(s):                                  12
+Model name:                              Intel(R) Xeon(R) CPU @ 2.60GHz
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm md_clear arch_capabilities
+NUMA node0 CPU(s):                       0-11
+
+=== Runtime install footprints ===
+PIL_dir_bytes: 2857406
+numpy_dir_bytes: 34374538
+imagemagick-6.q16 566 KiB
+libmagickcore-6.q16-7t64 6648 KiB
+libpython3.12-stdlib 9037 KiB
+python3-minimal 112 KiB
+python3-numpy 23316 KiB
+python3-pil 1781 KiB

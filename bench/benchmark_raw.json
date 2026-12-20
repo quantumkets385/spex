@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-12-19T21:15:10Z",
+    "platform": "Linux-7.0.0-1021-gcp-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.60GHz",
+    "spex_bytes": 479336,
+    "python": "Python 3.12.3",
+    "imagemagick": "Version: ImageMagick 6.9.12-98 Q16 x86_64 18038 https://legacy.imagemagick.org"
+  },
+  "tasks": {
+    "startup": {
+      "spex": {
+        "runs": 15,
+        "min_ms": 1.08,
+        "median_ms": 1.14,
+        "mean_ms": 1.257,
+        "max_ms": 2.522,
+        "peak_rss_kib": 264,
+        "median_rss_kib": 264
+      },
+      "python_pillow_numpy": {
+        "runs": 15,
+        "min_ms": 127.978,
+        "median_ms": 129.914,
+        "mean_ms": 130.178,
+        "max_ms": 133.43,
+        "peak_rss_kib": 38976,
+        "median_rss_kib": 38648
+      },
+      "imagemagick": {
+        "runs": 15,
+        "min_ms": 4.842,
+        "median_ms": 5.012,
+        "mean_ms": 5.036,
+        "max_ms": 5.52,
+        "peak_rss_kib": 10860,
+        "median_rss_kib": 10740
+      }
+    },
+    "audit_640": {
+      "spex": {
+        "runs": 10,
+        "min_ms": 16.298,
+        "median_ms": 16.546,
+        "mean_ms": 16.6,
+        "max_ms": 17.36,
+        "peak_rss_kib": 5584,
+        "median_rss_kib": 5584
+      },
+      "python_pillow_numpy": {
+        "runs": 10,
+        "min_ms": 167.861,
+        "median_ms": 171.9,
+        "mean_ms": 172.503,
+        "max_ms": 178.695,
+        "peak_rss_kib": 51432,
+        "median_rss_kib": 51372
+      }
+    },
+    "clean_raw_1024": {
+      "spex": {
+        "runs": 7,
+        "min_ms": 58.392,
+        "median_ms": 58.629,
+        "mean_ms": 58.821,
+        "max_ms": 59.591,
+        "peak_rss_kib": 22608,
+        "median_rss_kib": 22608
+      },
+      "python_pillow_numpy": {
+        "runs": 7,
+        "min_ms": 1725.46,
+        "median_ms": 1778.319,
+        "mean_ms": 1772.296,
+        "max_ms": 1816.3,
+        "peak_rss_kib": 64584,
+        "median_rss_kib": 64444
+      },
+      "imagemagick": {
+        "runs": 7,
+        "min_ms": 79.488,
+        "median_ms": 80.171,
+        "mean_ms": 80.486,
+        "max_ms": 83.174,
+        "peak_rss_kib": 37404,
+        "median_rss_kib": 37396
+      }
+    },
+    "sheet_8x320": {
+      "spex": {
+        "runs": 7,
+        "min_ms": 38.814,
+        "median_ms": 39.068,
+        "mean_ms": 39.208,
+        "max_ms": 39.712,
+        "peak_rss_kib": 11984,
+        "median_rss_kib": 11984
+      },
+      "python_pillow_numpy": {
+        "runs": 7,
+        "min_ms": 189.091,
+        "median_ms": 193.31,
+        "mean_ms": 192.828,
+        "max_ms": 194.845,
+        "peak_rss_kib": 46528,
+        "median_rss_kib": 46224
+      },
+      "imagemagick": {
+        "runs": 7,
+        "min_ms": 83.485,
+        "median_ms": 83.941,
+        "mean_ms": 84.732,
+        "max_ms": 89.965,
+        "peak_rss_kib": 24336,
+        "median_rss_kib": 24280
+      }
+    },
+    "gif_8x320": {
+      "spex": {
+        "runs": 7,
+        "min_ms": 87.156,
+        "median_ms": 87.233,
+        "mean_ms": 87.365,
+        "max_ms": 87.842,
+        "peak_rss_kib": 5200,
+        "median_rss_kib": 5200
+      },
+      "python_pillow_numpy": {
+        "runs": 7,
+        "min_ms": 207.458,
+        "median_ms": 208.368,
+        "mean_ms": 209.323,
+        "max_ms": 213.375,
+        "peak_rss_kib": 46908,
+        "median_rss_kib": 46848
+      },
+      "imagemagick": {
+        "runs": 7,
+        "min_ms": 643.959,
+        "median_ms": 645.673,
+        "mean_ms": 645.692,
+        "max_ms": 647.658,
+        "peak_rss_kib": 151456,
+        "median_rss_kib": 151400
+      }
+    },
+    "render_outline_png": {
+      "spex": {
+        "runs": 15,
+        "min_ms": 1.355,
+        "median_ms": 1.45,
+        "mean_ms": 1.464,
+        "max_ms": 1.716,
+        "peak_rss_kib": 848,
+        "median_rss_kib": 848
+      },
+      "python_pillow_numpy": {
+        "runs": 15,
+        "min_ms": 137.326,
+        "median_ms": 139.223,
+        "mean_ms": 138.909,
+        "max_ms": 140.705,
+        "peak_rss_kib": 40272,
+        "median_rss_kib": 40100
+      }
+    },
+    "render_outline_svg": {
+      "spex": {
+        "runs": 15,
+        "min_ms": 1.176,
+        "median_ms": 1.266,
+        "mean_ms": 1.319,
+        "max_ms": 1.602,
+        "peak_rss_kib": 464,
+        "median_rss_kib": 464
+      },
+      "python_pillow_numpy": {
+        "runs": 15,
+        "min_ms": 127.503,
+        "median_ms": 129.399,
+        "mean_ms": 129.688,
+        "max_ms": 132.52,
+        "peak_rss_kib": 39100,
+        "median_rss_kib": 38852
+      }
+    }
+  },
+  "verification": {
+    "sheet_exact_pixel_match_vs_pillow": true,
+    "render_png_exact_pixel_match_vs_pillow": true,
+    "spex_gif_frames": 8,
+    "spex_gif_bytes": 128309,
+    "py_gif_bytes": 85865,
+    "spex_svg_bytes": 828,
+    "py_svg_bytes": 5396,
+    "spex_clean_bytes": 55533,
+    "py_clean_bytes": 55197,
+    "spex_sheet_bytes": 66590,
+    "py_sheet_bytes": 60244
+  }
+}
