@@ -1,12 +1,14 @@
 # spex
 
-**Built with [Anthropic's Rattle](https://github.com/anthropics/rattle)** (verified whole-program `-O3` + proved `#![total]` `zlib`), **`spex`** is a single `468.1 KiB` zero-dependency pixel-art and sprite engine for AI coding agents and 2D game pipelines.
+**Built with [Anthropic's Rattle](https://github.com/anthropics/rattle)** (verified whole-program `-O3` + proved `#![total]` `zlib`), **`spex`** is a single `468.1 KiB` zero-dependency pixel-art and 2D sprite engine built for any AI coding agent and 2D game pipeline.
 
 [![Built with Anthropic's Rattle](https://img.shields.io/badge/Built_with-Anthropic%27s_Rattle-D97757?style=for-the-badge)](https://github.com/anthropics/rattle)
 [![Static Binary 468 KiB](https://img.shields.io/badge/Static_Binary-468_KiB-111827?style=for-the-badge)](https://github.com/quantumkets385/spex/releases/tag/v0.1.0)
 [![Up to 114x Faster](https://img.shields.io/badge/Speed-Up_to_114x_Faster-EA580C?style=for-the-badge)](#same-machine-benchmarks-intel-xeon-ice-lake-260-ghz-ubuntu-2404-x86-64)
 [![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)](./LICENSE)
 [![Ships with SKILL.md](https://img.shields.io/badge/AI_Agent-Ships_with_SKILL.md-2563EB?style=for-the-badge)](./SKILL.md)
+
+> Live demos, benchmarks, and v2 roadmap updates drop first on X at [@quantum_ket](https://x.com/quantum_ket).
 
 ![spex 4-in-1 pixel pipeline demo](media/spex-bob-splitscreen-14s.gif)
 
@@ -34,7 +36,7 @@ Auto-detects the virtual pixel grid, flood-fill keys solid AI backgrounds (`#FF0
 | ![Raw AI sprite input](media/examples/raw_before.png) | ![spex clean transparent output](media/examples/clean_after.png) |
 
 ```bash
-./spex clean raw_ai.png -o clean.png --bg auto --bg-tol 55 --trim --scale 2 --json
+spex clean raw_ai.png -o clean.png --bg auto --bg-tol 55 --trim --scale 2 --json
 ```
 
 ### 2. One-Command Palette Skin Swaps (`--remap`)
@@ -52,7 +54,7 @@ Instead of calling an image model for small RPG HUD icons, write a few lines of 
 ```text
 # palette
 . = transparent   w = #FFF5F7   h = #FF7A93   r = #EF233C   d = #9E122B
-# icon_heart.txt (rendered via: ./spex render icon_heart.txt -o icon_heart.png --outline '#111318' --scale 10)
+# icon_heart.txt (rendered via: spex render icon_heart.txt -o icon_heart.png --outline '#111318' --scale 10)
 ...rrr....rrr...
 ..rhhrr..rhhrr..
 .rhwwhrrhrrrddr.
@@ -99,35 +101,58 @@ Pack frames into a transparent looping `GIF89a` (`NETSCAPE2.0`, `disposal=2`, `8
   </tbody>
 </table>
 
-## Quick Start (Linux x86-64)
+## Vision & What v1 Ships Today
 
-Download the prebuilt `468.1 KiB` static ELF from [Release `v0.1.0`](https://github.com/quantumkets385/spex/releases/tag/v0.1.0) (SHA-256 `822b44259030e3ef446c870866bf552be07f537f4f893b18fc438328ab7d61ae`):
+AI coding agents shouldn't have to spin up `Python + Pillow + NumPy` (`~34.2 MiB` of packages) or `ImageMagick` just to clean a sprite, render an icon, or pack an animation, burning `130-1,780 ms` and `38-151 MiB` of RAM on every tool call.
+
+Our goal with `spex` is a lightweight native toolkit that lets **any AI coding agent** create, clean, animate, and ship pixel graphics in milliseconds with zero runtime dependencies.
+
+**v1 ships six core tools in one `468.1 KiB` binary + [`SKILL.md`](./SKILL.md):**
+
+- **`spex clean` / `spex snap`**: Turns raw AI-generated images into crisp, transparent pixel sprites. Auto-detects virtual pixel pitch (`1..32`), keys solid backgrounds via border flood-fill, removes mixels, enforces hard alpha (`semiAlphaPx == 0`), trims, quantizes, and outputs integer-scaled PNGs (`PLTE+tRNS` when `<= 256` colors).
+- **`spex render`**: Generates 1px-outlined pixel icons, UI badges, tiles, or multi-color character skins from compact text or JSON scripts (`--outline`, `--remap`), exporting PNG, crisp SVG, or looping GIF89a.
+- **`spex sheet`**: Packs multi-frame PNG animations into horizontal strips or grids alongside game-ready JSON atlas metadata.
+- **`spex gif`**: Pure-integer transparent looping GIF89a encoder (`NETSCAPE2.0`, `disposal=2`, variable-width LZW, automatic 5-5-5 quantization above 255 colors).
+- **`spex svg`**: Minimal crisp `<path>` SVG exporter using greedy 2D rectangle RLE merging (`shape-rendering="crispEdges"`).
+- **`spex audit`**: Outputs deterministic JSON pixel quality metrics (`detectedPitchPx`, `nativeGrid`, `blockPurityPct`, `mixelLeakPct`, `semiAlphaPx`, `paletteCount`, `pass`) with `--strict` exit codes for automated agent loops and CI.
+
+## 10-Second Setup for Any AI Coding Agent
+
+1. Download the prebuilt `468.1 KiB` static Linux x86-64 ELF from [Release `v0.1.0`](https://github.com/quantumkets385/spex/releases/tag/v0.1.0) (SHA-256 `822b44259030e3ef446c870866bf552be07f537f4f893b18fc438328ab7d61ae`), place it on `PATH`, and drop [`SKILL.md`](./SKILL.md) into your AI coding agent's skills directory:
 
 ```bash
 curl -fsSL https://github.com/quantumkets385/spex/releases/download/v0.1.0/spex-linux-x86_64.stripped -o spex
-chmod +x spex
+chmod +x spex && sudo mv spex /usr/local/bin/spex
+# Copy ./SKILL.md into your AI coding agent's skills folder
+```
 
-# 1. Audit any sprite PNG (strict JSON QA for CI / agents)
-./spex audit sprite.png --strict
+2. Ask your agent directly:
 
-# 2. Clean a raw 1024x1024 AI sprite into true pixel art
-./spex clean raw_ai.png -o clean.png \
+```text
+Use spex to clean raw_character.png into a transparent 2x pixel sprite, generate 3 color skin variants, pack an 8-frame sprite sheet with atlas JSON, and export a transparent looping GIF at 8 fps.
+```
+
+### Direct CLI Examples
+
+```bash
+# 1. Audit any sprite PNG (strict JSON QA for CI / agent loops)
+spex audit sprite.png --strict
+
+# 2. Clean a raw 1024x1024 AI sprite into true 2x pixel art
+spex clean raw_ai.png -o clean.png \
   --bg auto --bg-tol 55 --trim --pad 4 --scale 2 --json
 
 # 3. Assemble 8 frames into a sprite sheet + atlas + transparent looping GIF
-./spex sheet f0.png f1.png f2.png f3.png f4.png f5.png f6.png f7.png \
+spex sheet f0.png f1.png f2.png f3.png f4.png f5.png f6.png f7.png \
   -o sheet.png --meta atlas.json
-./spex gif f0.png f1.png f2.png f3.png f4.png f5.png f6.png f7.png \
+spex gif f0.png f1.png f2.png f3.png f4.png f5.png f6.png f7.png \
   -o anim.gif --fps 8
 
-# 4. Render a sprite directly from compact text with 1px outline
-./spex render hero.txt -o hero.png --outline '#111318' --scale 4
-./spex render hero.txt -o hero.svg --outline '#111318' --scale 4
+# 4. Render a sprite directly from compact text with 1px outline & color remap
+spex render hero.txt -o hero.png --outline '#111318' --scale 4
+spex render hero.txt -o hero_alt.png --outline '#111318' --remap 'c=#F5B83D' --scale 4
+spex render hero.txt -o hero.svg --outline '#111318' --scale 4
 ```
-
-## AI Agent Integration (`SKILL.md`)
-
-Drop [`SKILL.md`](./SKILL.md) into your coding agent's skills directory (Claude Code, Cursor, Codex, Antigravity) and place `spex` on `PATH`. Your agent gets instant, deterministic pixel-art cleaning, QA auditing, text-to-sprite rendering, sheet packing, SVG RLE export, and GIF encoding with zero Python or ImageMagick dependencies.
 
 ## Same-Machine Benchmarks (Intel Xeon Ice Lake 2.60 GHz, Ubuntu 24.04 x86-64)
 
@@ -158,6 +183,22 @@ cd rattle/rattle
 bazel build --define=variant=faster //spex:spex
 strip -s bazel-bin/spex/spex -o spex
 ```
+
+## Roadmap (v2 & Beyond)
+
+We are expanding `spex` into a complete zero-dependency 2D pixel asset toolkit for any AI coding agent. Candidate v2 modules:
+
+- **Tilemap slicing & auto-tiling** (grid slicing, deduplication, and tileset metadata export)
+- **Palette dithering & indexed color ramps** (Bayer / ordered dithering and retro palette presets)
+- **Aseprite (`.ase` / `.aseprite`) import & export** (multi-layer and tagged frame interoperability)
+- **Multi-platform prebuilt binaries** (broader platform support alongside Linux x86-64 static ELF)
+
+Have a specific workflow or feature you want in v2? **Open a GitHub issue** to vote on priorities, or follow live demos and build notes on X at [@quantum_ket](https://x.com/quantum_ket).
+
+## More Open-Source Tools from This Lab
+
+- [`rattle-sha256sum`](https://github.com/quantumkets385/rattle-sha256sum): `113.3 KiB` zero-dependency SHA-256 CLI compiled on Rattle's verified `-O3` backend (`264 KiB` peak RSS, `1.11 ms` cold start, `247.4 MiB/s` pure scalar).
+- [`btc-pq-antt`](https://github.com/quantumkets385/btc-pq-antt): Minimal AnTT formal proofs reproducing a real multi-key Bitcoin wallet state flaw adopted into BIP-363 (`bitcoin/bips#2407`).
 
 ## Notes & Verification
 
