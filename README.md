@@ -1,68 +1,97 @@
 # spex
 
-Ultra-fast, zero-dependency pixel art and sprite engine for AI coding agents and 2D game pipelines, compiled to a single static Linux x86-64 ELF (`468.1 KiB` stripped) with [Anthropic Rattle](https://github.com/anthropics/rattle) (`-O3`, `whole_program = True`, verified backend + `#![total]` proved `zlib`).
+Ultra-fast, zero-dependency pixel art and sprite engine for AI coding agents and 2D game pipelines. One `468.1 KiB` static Linux x86-64 binary (compiled with [Anthropic Rattle](https://github.com/anthropics/rattle) `-O3` + proved `#![total]` `zlib`) replaces `Python + Pillow + NumPy` and `ImageMagick` with `1-87 ms` runs and `264 KiB` cold RAM.
 
 ![spex 4-in-1 pixel pipeline demo](media/spex-bob-splitscreen-14s.gif)
 
-> **Status notice**: Built with Anthropic Rattle (`3237c14`), an experimental, unmaintained research preview with known soundness holes. Shipped under the MIT License for developer workflows, pixel-art pipelines, and reproducible benchmarks.
+## Visual Examples (3-Second Overview)
 
-## Why spex?
+### 1. Clean Raw AI Art -> Crisp Transparent Sprite (`spex clean`)
 
-When an AI coding agent (Claude Code, Cursor, Codex, Antigravity) cleans AI-generated fake pixel art, runs a pixel QA check, renders a quick icon, or builds a sprite sheet + transparent looping GIF, it normally spins up `Python + Pillow + NumPy` or `ImageMagick`, burning `130 ms-1,780 ms` and `38-151 MiB` RAM on every call.
+Auto-detects the virtual pixel grid, flood-fill keys solid AI backgrounds (`#FF00FF` / green screen), snaps blurry mixels to hard pixels (`semiAlphaPx = 0`, `blockPurityPct = 100%`), trims, and exports integer-scaled PNGs in `58.6 ms` (`30.3x` faster than Python + Pillow + NumPy).
 
-`spex` replaces that entire stack with **one `468.1 KiB` static binary** and one [`SKILL.md`](./SKILL.md):
+| Raw AI Input (`#FF00FF`, mixels) | `spex clean` Output (100% transparent, 0 mixels) |
+| :---: | :---: |
+| ![Raw AI sprite input](media/examples/raw_before.png) | ![spex clean transparent output](media/examples/clean_after.png) |
 
-- **`spex clean` / `spex snap`**: Auto-detects virtual pixel pitch (`1..32`), keys solid backgrounds via border flood-fill, removes mixels via center-zone mode/medoid voting, enforces hard alpha (`semiAlphaPx == 0`), trims, optionally quantizes, and exports crisp integer-scaled PNGs (auto-indexed `PLTE+tRNS` when `<= 256` colors).
-- **`spex audit`**: Outputs deterministic JSON pixel-art QA metrics (`detectedPitchPx`, `nativeGrid`, `blockPurityPct`, `mixelLeakPct`, `semiAlphaPx`, `paletteCount`, `pass`) with `--strict` CI exit codes.
-- **`spex render`**: Turns compact ASCII or JSON pixel scripts into PNGs, greedy 2D-RLE crisp SVGs, or transparent looping GIF89a animations with automatic 1px outlines (`--outline`) and palette remaps (`--remap`).
-- **`spex sheet`**: Packs N PNG frames into horizontal strips or grids + game-engine JSON atlas metadata.
-- **`spex gif`**: Pure-integer transparent looping GIF89a encoder (`NETSCAPE2.0`, `disposal=2`, variable-width LZW, automatic 5-5-5 quantization when `> 255` colors).
-- **`spex svg`**: Greedy 2D rectangle RLE-merged `<path>` SVG exporter (`shape-rendering="crispEdges"`).
+```bash
+./spex clean raw_ai.png -o clean.png --bg auto --bg-tol 55 --trim --scale 2 --json
+```
 
-## Same-Machine Benchmarks (Intel Xeon Ice Lake 2.60 GHz, Ubuntu 24.04 x86-64)
+### 2. One-Command Palette Skin Swaps (`--remap`)
 
-![spex same-machine benchmarks](media/spex-bench-hero-card.png)
+Generate crisp faction, rarity, or elemental recolors directly on the native pixel grid with zero anti-aliasing bleed (`100%` block purity, `0` semi-transparent edge pixels).
 
-Every command below was measured directly via `/usr/bin/time -v` (no shell wrappers) on the exact same machine using real production sprites (`1024x1024` raw AI green-screen mixel PNG, `640x640` RGBA sprite, and an 8-frame `320x320` RGBA animation set). Full raw JSON: [`bench/benchmark_raw.json`](./bench/benchmark_raw.json).
+| Azure (Base) | Crimson | Paladin |
+| :---: | :---: | :---: |
+| ![Azure knight skin](media/examples/skin_azure.png) | ![Crimson knight skin](media/examples/skin_crimson.png) | ![Paladin knight skin](media/examples/skin_paladin.png) |
 
-| Task (Median Latency / Peak RSS) | `spex` (Rattle `-O3` Verified) | Python 3.12 + Pillow + NumPy | ImageMagick 6.9 Q16 | Speedup vs Python / IM |
-|---|---:|---:|---:|---:|
-| **Binary / Runtime Footprint** | **`468.1 KiB`** (static, 0 deps) | `~34.2 MiB` pkgs (`PIL` + `numpy` + stdlib) | `~7.2 MiB` core + shared libs | **> 70x smaller** |
-| **Cold Startup (`--version`)** | **`1.14 ms`** (`264 KiB` RSS) | `129.91 ms` (`38,976 KiB` RSS) | `5.01 ms` (`10,860 KiB` RSS) | **`114.0x` / `4.4x`** |
-| **Render + 1px Outline → PNG** | **`1.45 ms`** (`848 KiB` RSS) | `139.22 ms` (`40,272 KiB` RSS) | N/A | **`96.0x`** (`0-diff` match) |
-| **Render + 1px Outline → Crisp SVG** | **`1.27 ms`** (`464 KiB` RSS, `828 B`) | `129.40 ms` (`39,100 KiB` RSS, `5,396 B`) | N/A | **`102.2x`** (`6.5x` smaller SVG) |
-| **Audit `640x640` Sprite (JSON QA)** | **`16.55 ms`** (`5,584 KiB` RSS) | `171.90 ms` (`51,432 KiB` RSS) | N/A | **`10.4x`** (`9.2x` less RAM) |
-| **Clean `1024x1024` Raw AI Mixel PNG → 2x** | **`58.63 ms`** (`22,608 KiB` RSS) | `1,778.32 ms` (`64,584 KiB` RSS) | `80.17 ms` (`37,404 KiB` RSS) | **`30.3x` / `1.37x`** |
-| **Assemble 8×`320x320` Sprite Sheet PNG** | **`39.07 ms`** (`11,984 KiB` RSS) | `193.31 ms` (`46,528 KiB` RSS) | `83.94 ms` (`24,336 KiB` RSS) | **`4.95x` / `2.15x`** (`0-diff` match) |
-| **Encode 8×`320x320` Transparent Looping GIF** | **`87.23 ms`** (`5,200 KiB` RSS) | `208.37 ms` (`46,908 KiB` RSS) | `645.67 ms` (`151,456 KiB` RSS) | **`2.39x` / `7.40x`** (`29.1x` less RAM vs IM) |
-| **6-Step End-to-End Pipeline Sum** | **`204.2 ms`** (`0.20 s`) | `2,620.5 ms` (`2.62 s`) | N/A | **`12.8x` faster** |
+### 3. Plain Text -> 1px-Outlined Game HUD Icons (`spex render --outline`)
 
-**Aseprite CLI reference note**: Aseprite is proprietary/source-available desktop software (not redistributed inside headless Linux agent sandboxes without a license/Skia build, typically ~40–60 MB install footprint and ~80–200 ms CLI cold start). `spex` does not replace Aseprite for interactive hand-drawing; it gives headless AI coding agents and CI pipelines a zero-install, MIT-licensed sub-500 KiB CLI for automated pixel cleaning, auditing, script rendering, sprite sheets, SVGs, and GIFs.
+Instead of calling an image model for small RPG HUD icons, write a few lines of ASCII and render crisp PNGs (`1.45 ms`) or greedy 2D-RLE SVGs (`1.27 ms`, `828 B`, `6.5x` smaller than per-pixel SVG) with automatic 1px outlines.
 
-**Output correctness**:
-- `sheet_exact_pixel_match_vs_pillow: true` (`0` pixel diffs across all 8 × `320x320` frames)
-- `render_png_exact_pixel_match_vs_pillow: true` (`0` pixel diffs)
-- `spex_gif_frames: 8` (valid `GIF89a` with `NETSCAPE2.0` loop and `disposal=2`, verified by Pillow and CoreGraphics)
-- `spex_svg_bytes: 828` vs naive per-pixel `5,396 B` (`6.5x` smaller via greedy 2D rectangle RLE)
+```text
+# palette
+. = transparent   w = #FFF5F7   h = #FF7A93   r = #EF233C   d = #9E122B
+# icon_heart.txt (rendered via: ./spex render icon_heart.txt -o icon_heart.png --outline '#111318' --scale 10)
+...rrr....rrr...
+..rhhrr..rhhrr..
+.rhwwhrrhrrrddr.
+.rhrrrrrrrrrddr.
+..rrrrrrrrrddd..
+....rrrrrddd....
+.......dd.......
+```
 
-## What Is Verified by Rattle
+| Heart (`333 B` PNG) | Mana Potion (`345 B` PNG) | Gem (`336 B` PNG) |
+| :---: | :---: | :---: |
+| ![Heart HUD icon](media/examples/icon_heart.png) | ![Mana potion HUD icon](media/examples/icon_potion.png) | ![Gold gem HUD icon](media/examples/icon_gem.png) |
 
-- Compiled end-to-end through Rattle's verified whole-program `-O3` backend (`Checking the theorem of //spex:spex` and `Checking the verdict of //spex:spex` both passed).
-- Memory safety and bounds safety across all 11 pure-integer modules (`zero unsafe`, `zero FFI`, `zero libc`).
-- PNG deflate/inflate links directly to Rattle's `#![total]` formally proved `//examples/zlib/zip` crate, with precondition proofs discharged in `crate/proofs/Lib.antt`.
+### 4. Animated Transparent GIF & Game Engine Atlas (`spex gif` + `spex sheet --meta`)
+
+Pack frames into a transparent looping `GIF89a` (`NETSCAPE2.0`, `disposal=2`, `87.2 ms` / `5.2 MiB` RSS vs `645.7 ms` / `151.5 MiB` ImageMagick) and a sprite sheet with game-engine JSON coordinates.
+
+<table>
+  <thead>
+    <tr>
+      <th align="center"><code>spex gif</code> Output (<code>256x256</code>, 8 fps, transparent loop)</th>
+      <th align="left"><code>spex sheet --meta atlas.json</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center" valign="middle">
+        <img src="media/examples/knight_8f.gif" width="256" alt="Animated 8-frame knight GIF">
+      </td>
+      <td valign="middle">
+<pre><code>{
+  "image": "knight_8f_sheet_native_1x.png",
+  "width": 1024, "height": 128,
+  "frameWidth": 128, "frameHeight": 128,
+  "cols": 8, "rows": 1,
+  "frames": [
+    {"index": 0, "x": 0,   "y": 0, "w": 128, "h": 128},
+    {"index": 1, "x": 128, "y": 0, "w": 128, "h": 128},
+    {"index": 7, "x": 896, "y": 0, "w": 128, "h": 128}
+  ]
+}</code></pre>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## Quick Start (Linux x86-64)
 
-Download the prebuilt static ELF from [Release `v0.1.0`](https://github.com/quantumkets385/spex/releases/tag/v0.1.0) (SHA-256 `822b44259030e3ef446c870866bf552be07f537f4f893b18fc438328ab7d61ae`):
+Download the prebuilt `468.1 KiB` static ELF from [Release `v0.1.0`](https://github.com/quantumkets385/spex/releases/tag/v0.1.0) (SHA-256 `822b44259030e3ef446c870866bf552be07f537f4f893b18fc438328ab7d61ae`):
 
 ```bash
 curl -fsSL https://github.com/quantumkets385/spex/releases/download/v0.1.0/spex-linux-x86_64.stripped -o spex
 chmod +x spex
 
-# 1. Audit any sprite PNG
+# 1. Audit any sprite PNG (strict JSON QA for CI / agents)
 ./spex audit sprite.png --strict
 
-# 2. Clean a raw 1024x1024 AI green-screen pixel image into true 2x pixel art
+# 2. Clean a raw 1024x1024 AI sprite into true pixel art
 ./spex clean raw_ai.png -o clean.png \
   --bg auto --bg-tol 55 --trim --pad 4 --scale 2 --json
 
@@ -73,13 +102,31 @@ chmod +x spex
   -o anim.gif --fps 8
 
 # 4. Render a sprite directly from compact text with 1px outline
-./spex render hero.txt -o hero.png --outline '#0B1220' --scale 4
-./spex render hero.txt -o hero.svg --outline '#0B1220' --scale 4
+./spex render hero.txt -o hero.png --outline '#111318' --scale 4
+./spex render hero.txt -o hero.svg --outline '#111318' --scale 4
 ```
 
-## AI Agent Integration
+## AI Agent Integration (`SKILL.md`)
 
-Copy [`SKILL.md`](./SKILL.md) into your agent's skills directory and place `spex` on `PATH`.
+Drop [`SKILL.md`](./SKILL.md) into your coding agent's skills directory (Claude Code, Cursor, Codex, Antigravity) and place `spex` on `PATH`. Your agent gets instant, deterministic pixel-art cleaning, QA auditing, text-to-sprite rendering, sheet packing, SVG RLE export, and GIF encoding with zero Python or ImageMagick dependencies.
+
+## Same-Machine Benchmarks (Intel Xeon Ice Lake 2.60 GHz, Ubuntu 24.04 x86-64)
+
+![spex same-machine benchmarks](media/spex-bench-hero-card.png)
+
+Every command below was measured directly via `/usr/bin/time -v` (no shell wrappers) on the exact same machine using real production sprites (`1024x1024` raw AI mixel PNG, `640x640` RGBA sprite, and an 8-frame `320x320` RGBA animation set). Full raw JSON: [`bench/benchmark_raw.json`](./bench/benchmark_raw.json).
+
+| Task (Median Latency / Peak RSS) | `spex` (Rattle `-O3` Verified) | Python 3.12 + Pillow + NumPy | ImageMagick 6.9 Q16 | Speedup vs Python / IM |
+|---|---:|---:|---:|---:|
+| **Binary / Runtime Footprint** | **`468.1 KiB`** (static, 0 deps) | `~34.2 MiB` pkgs (`PIL` + `numpy` + stdlib) | `~7.2 MiB` core + shared libs | **> 70x smaller** |
+| **Cold Startup (`--version`)** | **`1.14 ms`** (`264 KiB` RSS) | `129.91 ms` (`38,976 KiB` RSS) | `5.01 ms` (`10,860 KiB` RSS) | **`114.0x` / `4.4x`** |
+| **Render + 1px Outline -> PNG** | **`1.45 ms`** (`848 KiB` RSS) | `139.22 ms` (`40,272 KiB` RSS) | N/A | **`96.0x`** (`0-diff` match) |
+| **Render + 1px Outline -> Crisp SVG** | **`1.27 ms`** (`464 KiB` RSS, `828 B`) | `129.40 ms` (`39,100 KiB` RSS, `5,396 B`) | N/A | **`102.2x`** (`6.5x` smaller SVG) |
+| **Audit `640x640` Sprite (JSON QA)** | **`16.55 ms`** (`5,584 KiB` RSS) | `171.90 ms` (`51,432 KiB` RSS) | N/A | **`10.4x`** (`9.2x` less RAM) |
+| **Clean `1024x1024` Raw AI Mixel PNG -> 2x** | **`58.63 ms`** (`22,608 KiB` RSS) | `1,778.32 ms` (`64,584 KiB` RSS) | `80.17 ms` (`37,404 KiB` RSS) | **`30.3x` / `1.37x`** |
+| **Assemble 8x `320x320` Sprite Sheet PNG** | **`39.07 ms`** (`11,984 KiB` RSS) | `193.31 ms` (`46,528 KiB` RSS) | `83.94 ms` (`24,336 KiB` RSS) | **`4.95x` / `2.15x`** (`0-diff` match) |
+| **Encode 8x `320x320` Transparent Looping GIF** | **`87.23 ms`** (`5,200 KiB` RSS) | `208.37 ms` (`46,908 KiB` RSS) | `645.67 ms` (`151,456 KiB` RSS) | **`2.39x` / `7.40x`** (`29.1x` less RAM vs IM) |
+| **6-Step End-to-End Pipeline Sum** | **`204.2 ms`** (`0.20 s`) | `2,620.5 ms` (`2.62 s`) | N/A | **`12.8x` faster** |
 
 ## Building from Source with Rattle
 
@@ -92,6 +139,12 @@ cd rattle/rattle
 bazel build --define=variant=faster //spex:spex
 strip -s bazel-bin/spex/spex -o spex
 ```
+
+## Notes & Verification
+
+- **Rattle verification**: Compiled end-to-end through Rattle's verified whole-program `-O3` backend (`Checking the theorem of //spex:spex` and `Checking the verdict of //spex:spex` both passed). Memory and bounds safety verified across all 11 pure-integer modules (`zero unsafe`, `zero FFI`, `zero libc`), linking PNG deflate/inflate directly to Rattle's `#![total]` proved `//examples/zlib/zip` (`crate/proofs/Lib.antt`). See [`verification_evidence.txt`](./verification_evidence.txt).
+- **Output parity**: `sheet_exact_pixel_match_vs_pillow: true` (`0` diffs across 8x `320x320` frames), `render_png_exact_pixel_match_vs_pillow: true` (`0` diffs), valid `GIF89a` verified by Pillow and CoreGraphics.
+- **Status notice**: Built with Anthropic Rattle (`3237c14`), an experimental, unmaintained research preview with known soundness holes. Shipped under the MIT License for developer workflows, pixel-art pipelines, and reproducible benchmarks. `spex` does not replace Aseprite for interactive hand-drawing; it gives headless AI coding agents and CI pipelines a zero-install, MIT-licensed sub-500 KiB CLI.
 
 ## License
 
