@@ -1,8 +1,25 @@
 # spex
 
-Ultra-fast, zero-dependency pixel art and sprite engine for AI coding agents and 2D game pipelines. One `468.1 KiB` static Linux x86-64 binary (compiled with [Anthropic Rattle](https://github.com/anthropics/rattle) `-O3` + proved `#![total]` `zlib`) replaces `Python + Pillow + NumPy` and `ImageMagick` with `1-87 ms` runs and `264 KiB` cold RAM.
+**Built with [Anthropic's Rattle](https://github.com/anthropics/rattle)** (verified whole-program `-O3` + proved `#![total]` `zlib`), **`spex`** is a single `468.1 KiB` zero-dependency pixel-art and sprite engine for AI coding agents and 2D game pipelines.
+
+[![Built with Anthropic's Rattle](https://img.shields.io/badge/Built_with-Anthropic%27s_Rattle-D97757?style=for-the-badge)](https://github.com/anthropics/rattle)
+[![Static Binary 468 KiB](https://img.shields.io/badge/Static_Binary-468_KiB-111827?style=for-the-badge)](https://github.com/quantumkets385/spex/releases/tag/v0.1.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)](./LICENSE)
+[![Ships with SKILL.md](https://img.shields.io/badge/AI_Agent-Ships_with_SKILL.md-2563EB?style=for-the-badge)](./SKILL.md)
 
 ![spex 4-in-1 pixel pipeline demo](media/spex-bob-splitscreen-14s.gif)
+
+### Why Rattle? (`spex` vs Legacy Stacks in 3 Seconds)
+
+Same-machine Intel Xeon Ice Lake benchmarks (`/usr/bin/time -v`, zero wrappers, [raw JSON](./bench/benchmark_raw.json)):
+
+| Workload | `spex` ([Rattle](https://github.com/anthropics/rattle) `-O3`) | Legacy Tool (`Python` / `ImageMagick`) | Speedup / Savings |
+|---|---:|---:|---:|
+| **Runtime Footprint** | **`468 KiB`** (1 static ELF) | `34.2 MiB+` (`Python` + `Pillow` + `NumPy`) | **`> 70x` smaller** |
+| **Cold Startup** | **`1.14 ms`** (`264 KiB` RAM) | `129.9 ms` (`39.0 MiB` RAM) | **`114x` faster** |
+| **Text -> 1px-Outlined PNG** | **`1.45 ms`** (`848 KiB` RAM) | `139.2 ms` (`40.3 MiB` RAM) | **`96x` faster** |
+| **Clean `1024x1024` Raw AI Art** | **`58.6 ms`** (`22.6 MiB` RAM) | `1,778 ms` (`64.6 MiB` RAM) | **`30.3x` faster** |
+| **8-Frame Transparent GIF RAM** | **`5.2 MiB`** (`87.2 ms`) | `151.5 MiB` (`645.7 ms`, `ImageMagick`) | **`29.1x` less RAM** |
 
 ## Visual Examples (3-Second Overview)
 
