@@ -4,6 +4,7 @@
 
 [![Built with Anthropic's Rattle](https://img.shields.io/badge/Built_with-Anthropic%27s_Rattle-D97757?style=for-the-badge)](https://github.com/anthropics/rattle)
 [![Static Binary 468 KiB](https://img.shields.io/badge/Static_Binary-468_KiB-111827?style=for-the-badge)](https://github.com/quantumkets385/spex/releases/tag/v0.1.0)
+[![Up to 114x Faster](https://img.shields.io/badge/Speed-Up_to_114x_Faster-EA580C?style=for-the-badge)](#same-machine-benchmarks-intel-xeon-ice-lake-260-ghz-ubuntu-2404-x86-64)
 [![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)](./LICENSE)
 [![Ships with SKILL.md](https://img.shields.io/badge/AI_Agent-Ships_with_SKILL.md-2563EB?style=for-the-badge)](./SKILL.md)
 
@@ -20,6 +21,7 @@ Same-machine Intel Xeon Ice Lake benchmarks (`/usr/bin/time -v`, zero wrappers, 
 | **Text -> 1px-Outlined PNG** | **`1.45 ms`** (`848 KiB` RAM) | `139.2 ms` (`40.3 MiB` RAM) | **`96x` faster** |
 | **Clean `1024x1024` Raw AI Art** | **`58.6 ms`** (`22.6 MiB` RAM) | `1,778 ms` (`64.6 MiB` RAM) | **`30.3x` faster** |
 | **8-Frame Transparent GIF RAM** | **`5.2 MiB`** (`87.2 ms`) | `151.5 MiB` (`645.7 ms`, `ImageMagick`) | **`29.1x` less RAM** |
+| **Full 6-Step Pipeline** | **`0.20 s`** (`204.2 ms`) | `2.62 s` (`2,620.5 ms`, `Python`) | **`12.8x` faster** |
 
 ## Visual Examples (3-Second Overview)
 
